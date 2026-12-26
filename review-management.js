@@ -22,12 +22,23 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   let databaseReviews = [];
+  let hiddenLocalReviews = [];
 
   function displayReviews() {
-    const localHTML = localReviews.map((image, index) => `
+    const visibleLocalReviews = localReviews.filter(
+      image => !hiddenLocalReviews.includes(image)
+    );
+
+    const localHTML = visibleLocalReviews.map((image, index) => `
       <div class="dashboard-review-card">
         <img src="${image}" alt="Review ${index + 1}" loading="lazy">
         <p>Review ${index + 1}</p>
+        <button
+          type="button"
+          class="delete-review-button"
+          data-local-image="${image}">
+          DELETE
+        </button>
       </div>
     `).join("");
 
@@ -48,38 +59,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (totalReviews) {
       totalReviews.textContent =
-        localReviews.length + databaseReviews.length;
+        visibleLocalReviews.length + databaseReviews.length;
     }
   }
 
   async function loadReviews() {
-    const { data, error } = await supabase
+    const { data: reviews, error: reviewsError } = await supabase
       .from("reviews")
       .select("id, image_url, is_active, sort_order, created_at")
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
 
-    if (error) {
-      console.error("Loading reviews error:", error);
+    if (reviewsError) {
+      console.error("Loading reviews error:", reviewsError);
       return;
     }
 
-    databaseReviews = data || [];
+    const { data: hidden, error: hiddenError } = await supabase
+      .from("hidden_local_reviews")
+      .select("image_url");
+
+    if (hiddenError) {
+      console.error("Loading hidden reviews error:", hiddenError);
+      return;
+    }
+
+    databaseReviews = reviews || [];
+    hiddenLocalReviews = (hidden || []).map(item => item.image_url);
+
     displayReviews();
   }
 
-  // Delete review
+  // Delete reviews
   reviewsContainer?.addEventListener("click", async (event) => {
     const button = event.target.closest(".delete-review-button");
-
     if (!button) return;
 
+    const localImage = button.dataset.localImage;
     const reviewId = button.dataset.reviewId;
-    const review = databaseReviews.find(
-      item => String(item.id) === String(reviewId)
-    );
-
-    if (!review) return;
 
     if (!confirm("Are you sure you want to delete this review?")) {
       return;
@@ -89,36 +106,49 @@ document.addEventListener("DOMContentLoaded", () => {
     button.textContent = "DELETING...";
 
     try {
-      // Extract storage file path from public URL
-      const marker = "/storage/v1/object/public/reviews/";
-      const markerIndex = review.image_url.indexOf(marker);
+      if (localImage) {
+        const { error } = await supabase
+          .from("hidden_local_reviews")
+          .insert({ image_url: localImage });
 
-      if (markerIndex === -1) {
-        throw new Error("Could not identify the review image in Storage.");
-      }
+        if (error) throw error;
 
-      const filePath = decodeURIComponent(
-        review.image_url.substring(markerIndex + marker.length)
-      );
+        alert("Review hidden successfully!");
+      } else if (reviewId) {
+        const review = databaseReviews.find(
+          item => String(item.id) === String(reviewId)
+        );
 
-      // Delete database row first
-      const { error: deleteError } = await supabase
-        .from("reviews")
-        .delete()
-        .eq("id", reviewId);
+        if (!review) throw new Error("Review not found.");
 
-      if (deleteError) throw deleteError;
+        const marker = "/storage/v1/object/public/reviews/";
+        const markerIndex = review.image_url.indexOf(marker);
 
-      // Delete image from Storage
-      const { error: storageError } = await supabase.storage
-        .from("reviews")
-        .remove([filePath]);
+        if (markerIndex === -1) {
+          throw new Error("Could not identify the review image.");
+        }
 
-      if (storageError) {
-        console.error("Storage deletion error:", storageError);
-        alert("Review record deleted, but the image could not be removed from Storage.");
-      } else {
-        alert("Review deleted successfully!");
+        const filePath = decodeURIComponent(
+          review.image_url.substring(markerIndex + marker.length)
+        );
+
+        const { error: deleteError } = await supabase
+          .from("reviews")
+          .delete()
+          .eq("id", reviewId);
+
+        if (deleteError) throw deleteError;
+
+        const { error: storageError } = await supabase.storage
+          .from("reviews")
+          .remove([filePath]);
+
+        if (storageError) {
+          console.error("Storage deletion error:", storageError);
+          alert("Review record deleted, but its image remains in Storage.");
+        } else {
+          alert("Review deleted successfully!");
+        }
       }
 
       await loadReviews();
@@ -222,6 +252,11 @@ document.addEventListener("DOMContentLoaded", () => {
       saveReviewButton.textContent = "UPLOAD REVIEW";
     }
   });
+
+  if (!supabase) {
+    console.error("Supabase connection not found.");
+    return;
+  }
 
   loadReviews();
 });
