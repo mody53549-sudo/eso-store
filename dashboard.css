@@ -241,3 +241,89 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* PRODUCT MODAL */
+
+.product-modal[hidden] {
+  display: none !important;
+}
+
+.product-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(36, 33, 31, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.product-modal-content {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 30px;
+}
+
+.product-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.product-modal-header h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+}
+
+#closeProductModal {
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  cursor: pointer;
+  color: #800020;
+}
+
+#productForm .form-group {
+  margin-bottom: 18px;
+}
+
+#productForm label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#productForm input:not([type="checkbox"]),
+#productForm select,
+#productForm textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #E9E3DE;
+  border-radius: 5px;
+  background: #FAF9F6;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+}
+
+#productForm input[type="checkbox"] {
+  margin-right: 7px;
+  accent-color: #800020;
+}
+
+#productForm textarea {
+  resize: vertical;
+}
+
+#productFormMessage {
+  font-size: 12px;
+  margin: 12px 0;
+}
+
