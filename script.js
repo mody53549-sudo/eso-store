@@ -107,4 +107,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // PRODUCT DETAILS PAGE LINK
+
+  document.querySelectorAll(".product-card[data-product]").forEach((card) => {
+
+    card.style.cursor = "pointer";
+
+    card.addEventListener("click", () => {
+
+      const productId = card.dataset.product;
+
+      window.location.href = `product.html?id=${productId}`;
+
+    });
+
+  });
+
 });
