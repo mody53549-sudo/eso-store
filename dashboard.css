@@ -361,3 +361,56 @@
   }
 }
 
+/* CUSTOMER REVIEWS CARDS */
+
+.dashboard-reviews {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.dashboard-review-card {
+  min-width: 0;
+  padding: 10px;
+  background: #FAF9F6;
+  border: 1px solid #E9E3DE;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.dashboard-review-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  background: #FFFFFF;
+  border-radius: 5px;
+}
+
+.dashboard-review-card p {
+  margin: 12px 0 3px;
+  color: #800020;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 1000px) {
+  .dashboard-reviews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-reviews {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-review-card {
+    padding: 7px;
+  }
+
+  .dashboard-review-card img {
+    height: 170px;
+  }
+}
