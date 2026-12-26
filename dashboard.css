@@ -439,3 +439,28 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* EDIT PRODUCT BUTTON */
+.edit-product-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  background: #9C6644;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.edit-product-button:hover {
+  background: #7F5539;
+}
+
+.edit-product-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
