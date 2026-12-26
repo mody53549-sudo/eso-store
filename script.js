@@ -27,7 +27,6 @@ document.addEventListener("DOMContentLoaded", () => {
       lastScrollY = currentScrollY;
     });
   }
-
   // ==============================
   // REVIEWS SLIDER - SUPABASE
   // ==============================
@@ -39,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let reviewIndex = 0;
   let reviewCards = [];
 
-  // Existing reviews
   const localReviews = [
     "images/reviews/review-1.jpg",
     "images/reviews/review-2.jpg",
@@ -71,7 +69,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const img = document.createElement("img");
       img.src = imageUrl;
       img.alt = `Customer Review ${index + 1}`;
-      img.loading = "lazy";
 
       card.appendChild(img);
       reviewsTrack.appendChild(card);
@@ -106,143 +103,24 @@ document.addEventListener("DOMContentLoaded", () => {
     renderReviews(data || []);
   }
 
-  if (nextButton) {
-    nextButton.addEventListener("click", () => {
-      if (reviewCards.length === 0) return;
+  nextButton?.addEventListener("click", () => {
+    if (!reviewCards.length) return;
 
-      reviewIndex = (reviewIndex + 1) % reviewCards.length;
-      updateReviewsSlider();
-    });
-  }
-
-  if (prevButton) {
-    prevButton.addEventListener("click", () => {
-      if (reviewCards.length === 0) return;
-
-      reviewIndex =
-        (reviewIndex - 1 + reviewCards.length) % reviewCards.length;
-
-      updateReviewsSlider();
-    });
-  }
-
-  loadWebsiteReviews();
-
-  // ==============================
-  // REVIEWS SLIDER - SUPABASE
-  // ==============================
-
-  const reviewsTrack = document.querySelector("#reviewsTrack");
-  const nextButton = document.querySelector("#reviewNext");
-  const prevButton = document.querySelector("#reviewPrev");
-
-  let reviewIndex = 0;
-  let reviewCards = [];
-
-  // Existing reviews
-  const localReviews = [
-    "images/reviews/review-1.jpg",
-    "images/reviews/review-2.jpg",
-    "images/reviews/review-3.jpg",
-    "images/reviews/review-4.jpg"
-  ];
-
-  function updateReviewsSlider() {
-    if (!reviewsTrack || reviewCards.length === 0) return;
-
-    reviewsTrack.style.transform =
-      `translateX(-${reviewIndex * 100}%)`;
-  }
-
-  function renderReviews(databaseReviews = []) {
-    if (!reviewsTrack) return;
-
-    reviewsTrack.innerHTML = "";
-
-    const allReviews = [
-      ...localReviews,
-      ...databaseReviews.map(review => review.image_url)
-    ];
-
-    allReviews.forEach((imageUrl, index) => {
-      const card = document.createElement("div");
-      card.className = "review-card";
-
-      const img = document.createElement("img");
-      img.src = imageUrl;
-      img.alt = `Customer Review ${index + 1}`;
-      img.loading = "lazy";
-
-      card.appendChild(img);
-      reviewsTrack.appendChild(card);
-    });
-
-    reviewCards = reviewsTrack.querySelectorAll(".review-card");
-    reviewIndex = 0;
+    reviewIndex = (reviewIndex + 1) % reviewCards.length;
     updateReviewsSlider();
-  }
+  });
 
-  async function loadWebsiteReviews() {
-    const supabase = window.supabaseClient;
+  prevButton?.addEventListener("click", () => {
+    if (!reviewCards.length) return;
 
-    if (!supabase) {
-      console.error("Supabase connection not found.");
-      renderReviews();
-      return;
-    }
+    reviewIndex =
+      (reviewIndex - 1 + reviewCards.length) % reviewCards.length;
 
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("image_url")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true });
-
-    if (error) {
-      console.error("Reviews loading error:", error);
-      renderReviews();
-      return;
-    }
-
-    renderReviews(data || []);
-  }
-
-  if (nextButton) {
-    nextButton.addEventListener("click", () => {
-      if (reviewCards.length === 0) return;
-
-      reviewIndex = (reviewIndex + 1) % reviewCards.length;
-      updateReviewsSlider();
-    });
-  }
-
-  if (prevButton) {
-    prevButton.addEventListener("click", () => {
-      if (reviewCards.length === 0) return;
-
-      reviewIndex =
-        (reviewIndex - 1 + reviewCards.length) % reviewCards.length;
-
-      updateReviewsSlider();
-    });
-  }
+    updateReviewsSlider();
+  });
 
   loadWebsiteReviews();
-
  
-    });
-  }
-
-  if (prevButton) {
-    prevButton.addEventListener("click", () => {
-      reviewIndex =
-        (reviewIndex - 1 + reviewCards.length) % reviewCards.length;
-
-      updateReviewsSlider();
-    });
-  }
-
-  updateReviewsSlider();
-
   // ==============================
   // SMOOTH SCROLL
   // ==============================
