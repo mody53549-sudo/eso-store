@@ -1,0 +1,280 @@
+
+/* =================================
+   ESO STORE - PRODUCT DETAILS PAGE
+================================= */
+
+.product-page {
+  width: 90%;
+  max-width: 1250px;
+  margin: 130px auto 70px;
+  font-family: 'Montserrat', sans-serif;
+  color: #35302D;
+}
+
+/* BREADCRUMB */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 35px;
+  color: #8B817B;
+  font-size: 13px;
+}
+
+.breadcrumb a {
+  color: #92766C;
+  text-decoration: none;
+}
+
+/* PRODUCT LAYOUT */
+
+.product-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 65px;
+  align-items: start;
+}
+
+/* PRODUCT IMAGE */
+
+.product-gallery {
+  width: 100%;
+}
+
+.main-image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #FAF9F6;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* PRODUCT INFORMATION */
+
+.product-info {
+  padding: 15px 0;
+}
+
+.product-brand {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #92766C;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.product-info h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-weight: 600;
+  color: #24211F;
+  margin: 0 0 15px;
+}
+
+.product-price {
+  font-size: 20px;
+  font-weight: 600;
+  color: #92766C;
+  margin-bottom: 30px;
+}
+
+/* DESCRIPTION */
+
+.product-description {
+  padding: 20px 0;
+  border-top: 1px solid #E9E3DE;
+  border-bottom: 1px solid #E9E3DE;
+  margin-bottom: 25px;
+}
+
+.product-description h3,
+.product-option h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #24211F;
+  margin: 0 0 15px;
+}
+
+.product-description p {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #8B817B;
+}
+
+/* PRODUCT OPTIONS */
+
+.product-option {
+  margin-bottom: 28px;
+}
+
+.color-options,
+.size-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* COLOR CIRCLES */
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #E9E3DE;
+  cursor: pointer;
+  padding: 3px;
+  background: #FFFFFF;
+  transition: 0.2s ease;
+}
+
+.color-swatch span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.color-swatch.active {
+  border: 2px solid #24211F;
+  transform: scale(1.08);
+}
+
+/* SIZE BUTTONS */
+
+.size-button {
+  min-width: 48px;
+  height: 45px;
+  padding: 0 12px;
+  background: #FFFFFF;
+  border: 1px solid #E9E3DE;
+  color: #35302D;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.size-button:hover,
+.size-button.active {
+  background: #92766C;
+  border-color: #92766C;
+  color: #FFFFFF;
+}
+
+/* SELECTED OPTIONS */
+
+.selected-option {
+  font-size: 12px;
+  color: #8B817B;
+  margin-top: 12px;
+}
+
+/* WHATSAPP BUTTON */
+
+.whatsapp-order {
+  width: 100%;
+  height: 55px;
+  border: none;
+  background: #24211F;
+  color: #FFFFFF;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.whatsapp-order:hover {
+  background: #92766C;
+}
+
+.order-note {
+  text-align: center;
+  font-size: 11px;
+  color: #8B817B;
+  margin-top: 15px;
+}
+
+/* BACK TO SHOP */
+
+.back-to-shop {
+  display: inline-block;
+  margin-top: 55px;
+  color: #92766C;
+  text-decoration: none;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.back-to-shop:hover {
+  color: #24211F;
+}
+
+/* FOOTER */
+
+.product-footer {
+  padding: 25px 5%;
+  text-align: center;
+  background: #FAF9F6;
+  border-top: 1px solid #E9E3DE;
+}
+
+.product-footer p {
+  font-size: 11px;
+  color: #8B817B;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .product-details {
+    gap: 35px;
+  }
+
+  .product-info h1 {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-page {
+    width: 92%;
+    margin-top: 110px;
+  }
+
+  .product-details {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .main-image {
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .product-info {
+    padding: 5px 0;
+  }
+
+  .product-info h1 {
+    font-size: 27px;
+  }
+
+  .product-price {
+    font-size: 19px;
+  }
+
+  .breadcrumb {
+    margin-bottom: 20px;
+  }
+}
