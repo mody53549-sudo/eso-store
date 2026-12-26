@@ -710,36 +710,9 @@ button {
 }
 
 
-/* REVIEWS - ONE IMAGE AT A TIME */
-
-.reviews-viewport {
-  overflow: hidden;
-  width: 100%;
-}
-
-.reviews-track {
-  display: flex;
-  gap: 0;
-  transition: transform 0.4s ease;
-}
-
-.review-card {
-  flex: 0 0 100%;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.review-card img {
-  display: block;
-  width: 100%;
-  max-width: 450px;
-  height: auto;
-  margin: 0 auto;
-  object-fit: contain;
-}
-
-
-/* REVIEWS SLIDER - ONE IMAGE AT A TIME */
+ /* =========================
+   REVIEWS SLIDER - FIXED
+========================= */
 
 .reviews-track-container {
   width: 100%;
@@ -750,7 +723,9 @@ button {
   display: flex;
   width: 100%;
   gap: 0;
-  transition: transform 0.4s ease;
+  direction: ltr;
+  transition: transform 0.45s ease;
+  will-change: transform;
 }
 
 .review-card {
@@ -758,13 +733,21 @@ button {
   width: 100%;
   min-width: 100%;
   box-sizing: border-box;
+  padding: 8px;
 }
 
 .review-card img {
   display: block;
   width: 100%;
   max-width: 450px;
-  height: auto;
+  height: 350px;
   margin: 0 auto;
   object-fit: contain;
+  background: #F5F1ED;
+}
+
+@media (max-width: 650px) {
+  .review-card img {
+    height: 330px;
+  }
 }
