@@ -227,15 +227,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const { grid } = getOrCreateSection(category);
 
-      // Avoid duplicates
-      const alreadyExists = grid.querySelector(
-        `[data-product="${CSS.escape(product.slug)}"]`
-      );
+     // Replace old product card with latest database data
+const alreadyExists = grid.querySelector(
+  `[data-product="${CSS.escape(product.slug)}"]`
+);
 
-      if (alreadyExists) return;
+const card = createProductCard(product);
 
-      const card = createProductCard(product);
-      grid.appendChild(card);
+if (alreadyExists) {
+  alreadyExists.replaceWith(card);
+} else {
+  grid.appendChild(card);
+}
     });
 
     console.log("Store products loaded successfully.");
