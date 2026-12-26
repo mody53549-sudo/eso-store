@@ -1,0 +1,136 @@
+
+.admin-login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background: #FAF9F6;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 45px 40px;
+  background: #FFFFFF;
+  border: 1px solid #E9E3DE;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(36, 33, 31, 0.07);
+}
+
+.admin-logo {
+  display: block;
+  text-align: center;
+  color: #800020;
+  font-family: "Playfair Display", serif;
+  font-size: 34px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 2px;
+}
+
+.admin-subtitle {
+  margin-top: 10px;
+  text-align: center;
+  color: #92766C;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.admin-login-card h1 {
+  margin: 30px 0 8px;
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  color: #24211F;
+  font-size: 32px;
+}
+
+.admin-description {
+  text-align: center;
+  color: #8B817B;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 9px;
+  color: #35302D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #E9E3DE;
+  border-radius: 6px;
+  outline: none;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+  border-color: #92766C;
+}
+
+#loginButton {
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #800020;
+  color: white;
+  font-family: "Montserrat", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#loginButton:hover {
+  background: #5F0018;
+}
+
+#loginButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-message {
+  min-height: 18px;
+  margin: 10px 0;
+  text-align: center;
+  font-size: 12px;
+  color: #800020;
+}
+
+.back-home {
+  display: block;
+  margin-top: 25px;
+  text-align: center;
+  color: #92766C;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back-home:hover {
+  color: #800020;
+}
+
+@media (max-width: 480px) {
+  .admin-login-card {
+    padding: 35px 24px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 28px;
+  }
+}
