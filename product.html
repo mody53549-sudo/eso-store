@@ -1,1 +1,111 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Product Details | ESO STORE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="product.css">
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <img src="images/logo/logo-1.jpg" alt="ESO STORE">
+    </a>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#boots">Boots</a>
+      <a href="index.html#heels">Heels</a>
+      <a href="index.html#bag">Bag</a>
+      <a href="index.html#shoes">Shoes</a>
+      <a href="index.html#slippers">Slipper</a>
+      <a href="index.html#half-boots">Half Boot</a>
+    </nav>
+
+    <a href="https://wa.me/201030464217" class="call-us">
+      Call Us
+    </a>
+  </header>
+
+  <main class="product-page">
+
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <span id="breadcrumbProduct">Product</span>
+    </div>
+
+    <section class="product-details">
+
+      <div class="product-gallery">
+        <div class="main-image">
+          <img id="productImage" src="" alt="Product">
+        </div>
+      </div>
+
+      <div class="product-info">
+
+        <span class="product-brand">ESO STORE</span>
+
+        <h1 id="productName">Product Name</h1>
+
+        <p class="product-price" id="productPrice"></p>
+
+        <div class="product-description">
+          <h3>Description</h3>
+          <p id="productDescription"></p>
+        </div>
+
+        <div class="product-option" id="colorSection">
+          <h3>Select Color</h3>
+          <div class="color-options" id="colorOptions"></div>
+          <p class="selected-option" id="selectedColorText">
+            Please select a color
+          </p>
+        </div>
+
+        <div class="product-option" id="sizeSection">
+          <h3>Select Size</h3>
+          <div class="size-options" id="sizeOptions"></div>
+          <p class="selected-option" id="selectedSizeText">
+            Please select a size
+          </p>
+        </div>
+
+        <button class="whatsapp-order" id="orderButton">
+          ORDER VIA WHATSAPP
+        </button>
+
+        <p class="order-note">
+          Your order will be confirmed through WhatsApp.
+        </p>
+
+      </div>
+
+    </section>
+
+    <a href="index.html" class="back-to-shop">
+      ← Back To Shop
+    </a>
+
+  </main>
+
+  <footer class="product-footer">
+    <p>© 2026 ESO STORE. All Rights Reserved.</p>
+  </footer>
+
+  <script src="product.js"></script>
+
+</body>
+</html>
+
