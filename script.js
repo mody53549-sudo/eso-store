@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       lastScrollY = currentScrollY;
     });
   }
+
   // ==============================
   // REVIEWS SLIDER - SUPABASE
   // ==============================
@@ -52,13 +53,17 @@ document.addEventListener("DOMContentLoaded", () => {
       `translateX(-${reviewIndex * 100}%)`;
   }
 
-  function renderReviews(databaseReviews = []) {
+  function renderReviews(databaseReviews = [], hiddenReviews = []) {
     if (!reviewsTrack) return;
 
     reviewsTrack.innerHTML = "";
 
+    const visibleLocalReviews = localReviews.filter(
+      image => !hiddenReviews.includes(image)
+    );
+
     const allReviews = [
-      ...localReviews,
+      ...visibleLocalReviews,
       ...databaseReviews.map(review => review.image_url)
     ];
 
@@ -69,6 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const img = document.createElement("img");
       img.src = imageUrl;
       img.alt = `Customer Review ${index + 1}`;
+      img.loading = "lazy";
 
       card.appendChild(img);
       reviewsTrack.appendChild(card);
@@ -88,6 +94,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    const { data: hidden, error: hiddenError } = await supabase
+      .from("hidden_local_reviews")
+      .select("image_url");
+
+    if (hiddenError) {
+      console.error("Hidden reviews loading error:", hiddenError);
+      renderReviews();
+      return;
+    }
+
     const { data, error } = await supabase
       .from("reviews")
       .select("image_url")
@@ -96,11 +112,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (error) {
       console.error("Reviews loading error:", error);
-      renderReviews();
+      renderReviews([], (hidden || []).map(item => item.image_url));
       return;
     }
 
-    renderReviews(data || []);
+    renderReviews(
+      data || [],
+      (hidden || []).map(item => item.image_url)
+    );
   }
 
   nextButton?.addEventListener("click", () => {
@@ -120,7 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   loadWebsiteReviews();
- 
+
+  
   // ==============================
   // SMOOTH SCROLL
   // ==============================
