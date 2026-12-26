@@ -14,7 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const reviewFormMessage = document.getElementById("reviewFormMessage");
   const saveReviewButton = document.getElementById("saveReviewButton");
 
-  // Existing local reviews
   const localReviews = [
     "images/reviews/review-1.jpg",
     "images/reviews/review-2.jpg",
@@ -22,27 +21,34 @@ document.addEventListener("DOMContentLoaded", () => {
     "images/reviews/review-4.jpg"
   ];
 
-  function displayReviews(databaseReviews = []) {
-    const allReviews = [
-      ...localReviews.map((image, index) => ({
-        image_url: image,
-        label: `Review ${index + 1}`
-      })),
-      ...databaseReviews.map((review, index) => ({
-        image_url: review.image_url,
-        label: `New Review ${index + 1}`
-      }))
-    ];
+  let databaseReviews = [];
 
-    reviewsContainer.innerHTML = allReviews.map(review => `
+  function displayReviews() {
+    const localHTML = localReviews.map((image, index) => `
       <div class="dashboard-review-card">
-        <img src="${review.image_url}" alt="${review.label}" loading="lazy">
-        <p>${review.label}</p>
+        <img src="${image}" alt="Review ${index + 1}" loading="lazy">
+        <p>Review ${index + 1}</p>
       </div>
     `).join("");
 
+    const databaseHTML = databaseReviews.map((review, index) => `
+      <div class="dashboard-review-card">
+        <img src="${review.image_url}" alt="New Review ${index + 1}" loading="lazy">
+        <p>New Review ${index + 1}</p>
+        <button
+          type="button"
+          class="delete-review-button"
+          data-review-id="${review.id}">
+          DELETE
+        </button>
+      </div>
+    `).join("");
+
+    reviewsContainer.innerHTML = localHTML + databaseHTML;
+
     if (totalReviews) {
-      totalReviews.textContent = allReviews.length;
+      totalReviews.textContent =
+        localReviews.length + databaseReviews.length;
     }
   }
 
@@ -55,12 +61,74 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (error) {
       console.error("Loading reviews error:", error);
-      displayReviews();
       return;
     }
 
-    displayReviews(data || []);
+    databaseReviews = data || [];
+    displayReviews();
   }
+
+  // Delete review
+  reviewsContainer?.addEventListener("click", async (event) => {
+    const button = event.target.closest(".delete-review-button");
+
+    if (!button) return;
+
+    const reviewId = button.dataset.reviewId;
+    const review = databaseReviews.find(
+      item => String(item.id) === String(reviewId)
+    );
+
+    if (!review) return;
+
+    if (!confirm("Are you sure you want to delete this review?")) {
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "DELETING...";
+
+    try {
+      // Extract storage file path from public URL
+      const marker = "/storage/v1/object/public/reviews/";
+      const markerIndex = review.image_url.indexOf(marker);
+
+      if (markerIndex === -1) {
+        throw new Error("Could not identify the review image in Storage.");
+      }
+
+      const filePath = decodeURIComponent(
+        review.image_url.substring(markerIndex + marker.length)
+      );
+
+      // Delete database row first
+      const { error: deleteError } = await supabase
+        .from("reviews")
+        .delete()
+        .eq("id", reviewId);
+
+      if (deleteError) throw deleteError;
+
+      // Delete image from Storage
+      const { error: storageError } = await supabase.storage
+        .from("reviews")
+        .remove([filePath]);
+
+      if (storageError) {
+        console.error("Storage deletion error:", storageError);
+        alert("Review record deleted, but the image could not be removed from Storage.");
+      } else {
+        alert("Review deleted successfully!");
+      }
+
+      await loadReviews();
+
+    } catch (error) {
+      console.error("Delete review error:", error);
+      alert(error.message || "Could not delete review.");
+      await loadReviews();
+    }
+  });
 
   // Open and close modal
   addReviewButton?.addEventListener("click", () => {
@@ -100,7 +168,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const extension = file.name.split(".").pop().toLowerCase();
       const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
 
-      // Upload image to Supabase Storage
       const { error: uploadError } = await supabase.storage
         .from("reviews")
         .upload(fileName, file, {
@@ -110,14 +177,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (uploadError) throw uploadError;
 
-      // Get public image URL
       const { data: urlData } = supabase.storage
         .from("reviews")
         .getPublicUrl(fileName);
 
       const imageUrl = urlData.publicUrl;
 
-      // Get next display order
       const { data: existingReviews, error: orderError } = await supabase
         .from("reviews")
         .select("sort_order")
@@ -130,7 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ? (existingReviews[0].sort_order || 0) + 1
         : 1;
 
-      // Save review in database
       const { error: insertError } = await supabase
         .from("reviews")
         .insert({
