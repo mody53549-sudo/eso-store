@@ -140,7 +140,39 @@
           Products will appear here.
         </p>
       </div>
+<div id="reviewModal" class="product-modal" hidden>
+  <div class="product-modal-content">
 
+    <div class="product-modal-header">
+      <h2>Add Customer Review</h2>
+      <button type="button" id="closeReviewModal">×</button>
+    </div>
+
+    <form id="reviewForm">
+
+      <div class="form-group">
+        <label for="reviewImage">Review Image</label>
+        <input
+          type="file"
+          id="reviewImage"
+          accept="image/*"
+          required
+        >
+      </div>
+
+      <p id="reviewFormMessage"></p>
+
+      <button
+        type="submit"
+        id="saveReviewButton"
+        class="dashboard-primary-button"
+      >
+        UPLOAD REVIEW
+      </button>
+
+    </form>
+  </div>
+</div>
     </section>
 <section class="dashboard-section">
   <div class="dashboard-section-heading">
