@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const message = document.getElementById("productFormMessage");
   const saveButton = document.getElementById("saveProductButton");
 
+  let editingProduct = null;
+
   async function loadProducts() {
     container.innerHTML =
       '<p class="dashboard-empty-message">Loading products...</p>';
@@ -71,12 +73,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const status = document.createElement("p");
       status.textContent = product.is_active ? "Active" : "Hidden";
 
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.textContent = "EDIT";
+      editButton.className = "edit-product-button";
+
+      editButton.addEventListener("click", () => {
+        openEditModal(product);
+      });
+
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.textContent = "DELETE";
 
       deleteButton.addEventListener("click", async () => {
         if (!confirm(`Delete ${product.name}?`)) return;
+
+        deleteButton.disabled = true;
 
         const { error } = await supabase
           .from("products")
@@ -85,13 +98,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) {
           alert("Delete failed: " + error.message);
+          deleteButton.disabled = false;
           return;
         }
 
         await loadProducts();
       });
 
-      details.append(name, price, category, status, deleteButton);
+      details.append(name, price, category, status, editButton, deleteButton);
       card.appendChild(details);
       container.appendChild(card);
     });
@@ -107,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (error) {
       console.error(error);
       message.textContent = "Could not load categories.";
-      return;
+      return false;
     }
 
     categorySelect.innerHTML =
@@ -119,17 +133,63 @@ document.addEventListener("DOMContentLoaded", () => {
       option.textContent = category.name;
       categorySelect.appendChild(option);
     });
+
+    return true;
   }
 
-  function openModal() {
+  function resetModal() {
     form.reset();
+    editingProduct = null;
     message.textContent = "";
+    saveButton.textContent = "SAVE PRODUCT";
+    document.getElementById("productImage").required = true;
+  }
+
+  async function openModal() {
+    resetModal();
     modal.hidden = false;
-    loadCategories();
+
+    const loaded = await loadCategories();
+    if (!loaded) return;
+
+    document.getElementById("productImage").required = true;
+  }
+
+  async function openEditModal(product) {
+    resetModal();
+    editingProduct = product;
+    modal.hidden = false;
+
+    saveButton.textContent = "UPDATE PRODUCT";
+    document.getElementById("productImage").required = false;
+
+    const loaded = await loadCategories();
+    if (!loaded) return;
+
+    document.getElementById("productName").value = product.name || "";
+    categorySelect.value = product.category_id || "";
+    document.getElementById("productPrice").value = product.price ?? 0;
+    document.getElementById("productDescription").value =
+      product.description || "";
+
+    document.getElementById("productColors").value =
+      (product.colors || []).join(", ");
+
+    document.getElementById("productSizes").value =
+      (product.sizes || []).join(", ");
+
+    document.getElementById("productHasSize").checked =
+      Boolean(product.has_size);
+
+    document.getElementById("productIsActive").checked =
+      Boolean(product.is_active);
+
+    message.textContent = "Editing: " + product.name;
   }
 
   function hideModal() {
     modal.hidden = true;
+    resetModal();
   }
 
   addButton.addEventListener("click", openModal);
@@ -166,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const isActive = document.getElementById("productIsActive").checked;
 
-    if (!name || !categoryId || !imageFile) {
+    if (!name || !categoryId || (!editingProduct && !imageFile)) {
       message.textContent = "Please complete all required fields.";
       return;
     }
@@ -176,33 +236,35 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (!imageFile.type.startsWith("image/")) {
+    if (imageFile && !imageFile.type.startsWith("image/")) {
       message.textContent = "Please choose an image file.";
       return;
     }
 
     saveButton.disabled = true;
-    saveButton.textContent = "SAVING...";
-    message.textContent = "Uploading image...";
+    saveButton.textContent = editingProduct ? "UPDATING..." : "SAVING...";
 
     try {
-      const extension = imageFile.name.split(".").pop().toLowerCase();
-      const filePath =
-        `${crypto.randomUUID()}.${extension}`;
+      let imageUrl = editingProduct?.image_url || "";
 
-      const { error: uploadError } = await supabase.storage
-        .from("products")
-        .upload(filePath, imageFile, {
-          upsert: false
-        });
+      if (imageFile) {
+        message.textContent = "Uploading image...";
 
-      if (uploadError) throw uploadError;
+        const extension = imageFile.name.split(".").pop().toLowerCase();
+        const filePath = `${crypto.randomUUID()}.${extension}`;
 
-      const { data: publicUrlData } = supabase.storage
-        .from("products")
-        .getPublicUrl(filePath);
+        const { error: uploadError } = await supabase.storage
+          .from("products")
+          .upload(filePath, imageFile, { upsert: false });
 
-      const imageUrl = publicUrlData.publicUrl;
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from("products")
+          .getPublicUrl(filePath);
+
+        imageUrl = publicUrlData.publicUrl;
+      }
 
       const { data: category, error: categoryError } = await supabase
         .from("categories")
@@ -212,37 +274,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (categoryError) throw categoryError;
 
-      const slug = `${name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")}-${Date.now()}`;
+      const productData = {
+        name,
+        category: category.name,
+        category_id: categoryId,
+        price,
+        description,
+        image_url: imageUrl,
+        colors,
+        sizes,
+        has_size: hasSize,
+        is_active: isActive
+      };
 
-      const { error: insertError } = await supabase
-        .from("products")
-        .insert({
-          name,
-          slug,
-          category: category.name,
-          category_id: categoryId,
-          price,
-          description,
-          image_url: imageUrl,
-          colors,
-          sizes,
-          has_size: hasSize,
-          is_active: isActive
-        });
+      if (editingProduct) {
+        const { error } = await supabase
+          .from("products")
+          .update(productData)
+          .eq("id", editingProduct.id);
 
-      if (insertError) throw insertError;
+        if (error) throw error;
 
-      message.style.color = "green";
-      message.textContent = "Product added successfully!";
+        message.style.color = "green";
+        message.textContent = "Product updated successfully!";
+      } else {
+        const slug = `${name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")}-${Date.now()}`;
+
+        const { error } = await supabase
+          .from("products")
+          .insert({
+            ...productData,
+            slug
+          });
+
+        if (error) throw error;
+
+        message.style.color = "green";
+        message.textContent = "Product added successfully!";
+      }
 
       await loadProducts();
 
-      setTimeout(() => {
-        hideModal();
-      }, 1000);
+      setTimeout(hideModal, 1000);
 
     } catch (error) {
       console.error(error);
@@ -250,11 +326,11 @@ document.addEventListener("DOMContentLoaded", () => {
       message.textContent = error.message || "Something went wrong.";
     } finally {
       saveButton.disabled = false;
-      saveButton.textContent = "SAVE PRODUCT";
+      saveButton.textContent = editingProduct
+        ? "UPDATE PRODUCT"
+        : "SAVE PRODUCT";
     }
   });
 
   loadProducts();
 });
-
- 
