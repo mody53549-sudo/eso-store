@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dashboard | ESO STORE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body class="dashboard-body">
+
+  <header class="dashboard-header">
+    <a href="index.html" class="dashboard-logo">ESO STORE</a>
+
+    <div class="dashboard-header-right">
+      <span id="adminEmail"></span>
+      <button id="logoutButton" class="logout-button">
+        LOG OUT
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-container">
+
+    <section class="dashboard-welcome">
+      <span class="dashboard-label">STORE MANAGEMENT</span>
+      <h1>Welcome to Dashboard</h1>
+      <p>Manage your store products and customer reviews.</p>
+    </section>
+
+    <section class="dashboard-stats">
+
+      <div class="dashboard-stat-card">
+        <span>PRODUCTS</span>
+        <h2 id="totalProducts">0</h2>
+        <p>Store products</p>
+      </div>
+
+      <div class="dashboard-stat-card">
+        <span>REVIEWS</span>
+        <h2 id="totalReviews">0</h2>
+        <p>Customer reviews</p>
+      </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+      <div class="dashboard-section-heading">
+        <div>
+          <span class="dashboard-label">STORE CATALOG</span>
+          <h2>Products Management</h2>
+          <p>Add, edit and manage your store products.</p>
+        </div>
+
+        <button id="addProductButton" class="dashboard-primary-button">
+          + ADD PRODUCT
+        </button>
+      </div>
+
+      <div id="productsContainer" class="dashboard-products">
+        <p class="dashboard-empty-message">
+          Products will appear here.
+        </p>
+      </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+      <div class="dashboard-section-heading">
+        <div>
+          <span class="dashboard-label">CUSTOMER FEEDBACK</span>
+          <h2>Reviews Management</h2>
+          <p>Manage customer review images.</p>
+        </div>
+
+        <button id="addReviewButton" class="dashboard-primary-button">
+          + ADD REVIEW
+        </button>
+      </div>
+
+      <div id="reviewsContainer" class="dashboard-reviews">
+        <p class="dashboard-empty-message">
+          Reviews will appear here.
+        </p>
+      </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      © 2026 ESO STORE. All Rights Reserved.
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="dashboard.js"></script>
+
+</body>
+</html>
