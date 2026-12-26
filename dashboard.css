@@ -414,3 +414,28 @@
     height: 170px;
   }
 }
+/* DELETE REVIEW BUTTON */
+
+.delete-review-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  background: #800020;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.delete-review-button:hover {
+  background: #5C0017;
+}
+
+.delete-review-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
