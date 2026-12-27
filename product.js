@@ -1,141 +1,17 @@
 
 // ========================================
 // ESO STORE - PRODUCT DETAILS
+// SUPABASE VERSION
 // ========================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
   const WHATSAPP_NUMBER = "201030464217";
-
-  // PRODUCT DATA
-  // Temporary data until the admin dashboard is connected.
-
-  const products = {
-
-    "boot-1": {
-      name: "Boots",
-      price: 0,
-      image: "images/boots/boot-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Burgundy", hex: "#800020" },
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "boot-2": {
-      name: "Boots",
-      price: 0,
-      image: "images/boots/boot-2.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Burgundy", hex: "#800020" },
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "heel-1": {
-      name: "Heels",
-      price: 0,
-      image: "images/heels/heel-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Burgundy", hex: "#800020" },
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "heel-2": {
-      name: "Heels",
-      price: 0,
-      image: "images/heels/heel-2.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Burgundy", hex: "#800020" },
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "bag-1": {
-      name: "Bag",
-      price: 0,
-      image: "images/bags/bag-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Burgundy", hex: "#800020" },
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [],
-      hasSize: false
-    },
-
-    "shoes-1": {
-      name: "Shoes",
-      price: 0,
-      image: "images/shoes/shoes-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Beige", hex: "#D9C5AD" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "slipper-1": {
-      name: "Slipper",
-      price: 0,
-      image: "images/slippers/slipper-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Black", hex: "#000000" },
-        { name: "Beige", hex: "#D9C5AD" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "slipper-2": {
-      name: "Slipper",
-      price: 0,
-      image: "images/slippers/slipper-2.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Black", hex: "#000000" },
-        { name: "Beige", hex: "#D9C5AD" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    },
-
-    "half-boot-1": {
-      name: "Half Boot",
-      price: 0,
-      image: "images/half-boots/half-boot-1.jpg",
-      description: "Discover this elegant design from ESO STORE.",
-      colors: [
-        { name: "Black", hex: "#000000" }
-      ],
-      sizes: [36, 37, 38, 39, 40, 41],
-      hasSize: true
-    }
-
-  };
-
-  // GET PRODUCT ID FROM URL
-
-  const params = new URLSearchParams(window.location.search);
-  const productId = params.get("id");
-  const product = products[productId];
+  const supabase = window.supabaseClient;
 
   // PAGE ELEMENTS
+
+  const productDetails = document.querySelector(".product-details");
 
   const productImage = document.getElementById("productImage");
   const productName = document.getElementById("productName");
@@ -156,18 +32,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let selectedColor = null;
   let selectedSize = null;
+  let product = null;
 
-  // CHECK PRODUCT
+  // GET PRODUCT SLUG FROM URL
 
-  if (!product) {
-    document.querySelector(".product-details").innerHTML = `
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get("id");
+
+  // PRODUCT NOT FOUND
+
+  function showNotFound(message = "Product Not Found") {
+    productDetails.innerHTML = `
       <div class="product-not-found">
-        <h2>Product Not Found</h2>
+        <h2>${message}</h2>
         <p>Please return to our shop and choose a product.</p>
         <a href="index.html">Back To Shop</a>
       </div>
     `;
+  }
+
+  if (!supabase) {
+    showNotFound("Connection Error");
     return;
+  }
+
+  if (!productId) {
+    showNotFound();
+    return;
+  }
+
+  // LOAD PRODUCT FROM SUPABASE
+
+  try {
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("slug", productId)
+      .eq("is_active", true)
+      .single();
+
+    if (error || !data) {
+      console.error("Product loading error:", error);
+      showNotFound();
+      return;
+    }
+
+    product = {
+      name: data.name || "Product",
+      price: Number(data.price) || 0,
+      image: data.image_url || "",
+      description: data.description || "",
+      colors: Array.isArray(data.colors) ? data.colors : [],
+      sizes: Array.isArray(data.sizes) ? data.sizes : [],
+      hasSize: Boolean(data.has_size)
+    };
+
+  } catch (error) {
+
+    console.error("Unexpected error:", error);
+    showNotFound("Something Went Wrong");
+    return;
+
   }
 
   // DISPLAY PRODUCT INFORMATION
@@ -178,7 +104,9 @@ document.addEventListener("DOMContentLoaded", () => {
   productName.textContent = product.name;
 
   productPrice.textContent =
-    product.price > 0 ? `${product.price} EGP` : "Price available soon";
+    product.price > 0
+      ? `${product.price} EGP`
+      : "Price available soon";
 
   productDescription.textContent = product.description;
 
@@ -186,23 +114,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.title = `${product.name} | ESO STORE`;
 
+  // COLOR HEX CODES
+
+  const colorMap = {
+    "black": "#000000",
+    "burgundy": "#800020",
+    "beige": "#D9C5AD",
+    "white": "#FFFFFF",
+    "brown": "#8B4513",
+    "red": "#FF0000",
+    "blue": "#0000FF",
+    "pink": "#FFC0CB",
+    "grey": "#808080",
+    "gray": "#808080"
+  };
+
   // DISPLAY COLORS
 
   if (product.colors.length === 0) {
+
     colorSection.style.display = "none";
+
   } else {
 
     product.colors.forEach((color) => {
+
+      const colorName =
+        typeof color === "string" ? color : color.name;
+
+      const colorHex =
+        typeof color === "object" && color.hex
+          ? color.hex
+          : colorMap[String(colorName).toLowerCase()] || "#CCCCCC";
 
       const button = document.createElement("button");
 
       button.type = "button";
       button.className = "color-swatch";
-      button.title = color.name;
-      button.setAttribute("aria-label", color.name);
+      button.title = colorName;
+      button.setAttribute("aria-label", colorName);
 
       const circle = document.createElement("span");
-      circle.style.backgroundColor = color.hex;
+      circle.style.backgroundColor = colorHex;
 
       button.appendChild(circle);
 
@@ -214,9 +167,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         button.classList.add("active");
 
-        selectedColor = color.name;
+        selectedColor = colorName;
 
-        selectedColorText.textContent = `Selected Color: ${color.name}`;
+        selectedColorText.textContent =
+          `Selected Color: ${colorName}`;
 
       });
 
@@ -228,8 +182,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // DISPLAY SIZES
 
-  if (!product.hasSize) {
+  if (!product.hasSize || product.sizes.length === 0) {
+
     sizeSection.style.display = "none";
+
   } else {
 
     product.sizes.forEach((size) => {
@@ -250,7 +206,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         selectedSize = size;
 
-        selectedSizeText.textContent = `Selected Size: ${size}`;
+        selectedSizeText.textContent =
+          `Selected Size: ${size}`;
 
       });
 
@@ -269,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (product.hasSize && !selectedSize) {
+    if (product.hasSize && product.sizes.length > 0 && !selectedSize) {
       alert("Please select a size first.");
       return;
     }
