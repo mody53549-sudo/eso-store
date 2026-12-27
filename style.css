@@ -758,18 +758,34 @@ button {
   gap: 12px;
 }
 
+ 
 .nav-login {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 13px 22px;
-  border: 1px solid #800020;
   color: #800020;
+  border: 1px solid #800020;
+  border-radius: 50%;
   background: transparent;
   text-decoration: none;
-  font-size: 11px;
-  letter-spacing: 1.5px;
   transition: 0.3s ease;
+  flex-shrink: 0;
+}
+
+.nav-login:hover {
+  background: #800020;
+  color: #FFFFFF;
+}
+
+.nav-login svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
 }
 
 .nav-login:hover {
