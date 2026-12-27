@@ -751,3 +751,39 @@ button {
     height: 330px;
   }
 }
+/* NAVBAR ACTIONS */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border: 1px solid #800020;
+  color: #800020;
+  background: transparent;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  transition: 0.3s ease;
+}
+
+.nav-login:hover {
+  background: #800020;
+  color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .nav-login {
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+}
