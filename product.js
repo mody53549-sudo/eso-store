@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "bag-1": {
       name: "Bag",
       price: 0,
-      image: "images/bag/bag-1.jpg",
+      image: "images/bags/bag-1.jpg",
       description: "Discover this elegant design from ESO STORE.",
       colors: [
         { name: "Burgundy", hex: "#800020" },
